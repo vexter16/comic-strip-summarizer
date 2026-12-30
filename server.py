@@ -49,10 +49,10 @@ class AgeGroup(str, Enum):
     KID = "6-10"
     TEEN = "11+"
 
-# --- HELPER FUNCTIONS (Program 1 Logic) ---
+# --- HELPER FUNCTIONS ---
 
 def combine_images_vertical(image_paths, output_path):
-    """Combines images vertically (Standard Program 1 Logic)"""
+    """Combines comic panel images vertically into a single PNG strip."""
     if not image_paths: return None
     try:
         images = [Image.open(path).convert("RGBA") for path in image_paths]
@@ -86,10 +86,7 @@ def split_pages(text: str) -> Dict[str, str]:
     return pages
 
 def get_educational_prompt(theme: str, content: str, num_pages: int, age_group: AgeGroup) -> str:
-    """
-    MODIFIED PROMPT:
-    Uses the structure of Program 1 but injects Educational/Age constraints.
-    """
+    """Builds an age-adapted comic script prompt with visual and pacing constraints."""
     
     if age_group == AgeGroup.TODDLER:
         role = "You are an illustrator for nursery rhymes and toddler picture books."
@@ -138,7 +135,7 @@ def get_educational_prompt(theme: str, content: str, num_pages: int, age_group: 
     {output_format}
     """
 
-# --- VIDEO LOGIC (Program 2 Logic) ---
+# --- VIDEO & AUDIO TRANSCRIPTION ---
 
 def download_audio(url: str, output_path: str):
     ydl_opts = {
@@ -221,10 +218,9 @@ async def generate_comic_endpoint(
         plot_text = plot_response.text
         pages = split_pages(plot_text)
         
-        # 2. Generate Images (Image Model - Program 1 Workflow)
+        # 2. Generate Images (Iterative Multimodal Chat Session)
         print("Step 2: Starting Image Generation Session...")
         
-        # Create the Chat Session with IMAGE modalities (The Program 1 "Magic")
         chat = client.chats.create(
             model="gemini-3-pro-image-preview",
             config=types.GenerateContentConfig(
@@ -245,7 +241,7 @@ async def generate_comic_endpoint(
             # Construct message: Prompt + (Previous Image if exists)
             message_parts = [page_prompt]
             if generated_pages_pil:
-                # Add the previous image to keep consistency (Program 1 Logic)
+                # Pass previous page image to maintain character & art consistency
                 message_parts.append(generated_pages_pil[-1])
             
             try:

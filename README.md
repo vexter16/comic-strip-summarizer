@@ -1,169 +1,74 @@
-# EduComic Pro 🎨📚
+# EduComic Pro
 
-EduComic Pro is an AI-powered educational tool that turns complex topics or YouTube videos into engaging, age-appropriate comic strips.
+An AI-powered educational tool that transforms complex topics or YouTube lectures into age-appropriate, visually consistent comic strips using **FastAPI, React, Tailwind CSS, OpenAI Whisper, and Google Gemini**.
 
-Designed for educators, parents, and students, it uses Google Gemini for storytelling and image generation, and OpenAI Whisper for video transcription.
+---
 
-✨ Features
+## Key Features
 
-Multi-Source Input: Generate comics from a simple text topic or by pasting a YouTube URL.
+- **Multi-Source Input:** Generate comics directly from a topic prompt or a YouTube lecture URL.
+- **Local Video Intelligence:** Downloads audio via `yt-dlp` + `ffmpeg`, transcribes locally with OpenAI **Whisper (`base`)**, and distills core educational concepts with **Gemini 3 Pro**.
+- **Age Adaptation Engine:** Dynamically adjusts vocabulary, panel density, and art style across three target groups:
+  - **Toddlers (2–5):** Simple words, bright flat vector art, 1–2 large panels/page.
+  - **Kids (6–10):** Energetic cartoon style, fun facts, 3–4 panels/page.
+  - **Teens (11+):** Manga/anime aesthetic, witty dialogue, 4–6 panels/page.
+- **Iterative Visual Consistency:** Passes each previously generated page back into a stateful multimodal Gemini image session (`gemini-3-pro-image-preview`) to maintain character and style continuity across pages, then stitches panels vertically with Pillow for PNG export.
+- **Studio UI:** Dark-mode React + Tailwind interface (`comic-frontend/`) with a real-time status console.
 
-Video Intelligence: Automatically downloads audio, transcribes it locally using Whisper, and extracts key educational concepts.
+---
 
-Age Adaptation Engine :
+## Tech Stack
 
-Toddlers (2-5): Simple words, cute vector art, slow pacing.
+- **Backend:** FastAPI, Uvicorn, Python 3.10+, Google GenAI SDK (`gemini-3-pro-preview`, `gemini-3-pro-image-preview`), OpenAI Whisper, `yt-dlp`, FFmpeg, Pillow
+- **Frontend:** React, Tailwind CSS, Lucide React
 
-Kids (6-10): Fun facts, vibrant cartoon style, dynamic pacing.
+---
 
-Teens (11+): Witty dialogue, manga/anime style, cinematic pacing.
+## Setup & Usage
 
-Consistent Characters: Uses an iterative context window to keep visual consistency across panels.
+### Prerequisites
 
-Modern UI: Professional "Dark Mode" studio interface built with React and Tailwind CSS.
+- Python 3.10+
+- Node.js & npm
+- `ffmpeg` installed on PATH (`brew install ffmpeg` on macOS)
 
-Live Console: Terminal-style status logs to track the AI's "thought process" in real-time.
+### 1. Backend Setup (Repository Root)
 
-🛠️ Tech Stack
+```bash
+git clone https://github.com/vexter16/comic-strip-summarizer.git
+cd comic-strip-summarizer
 
-Backend
+python3 -m venv venv
+source venv/bin/activate  # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-Framework: FastAPI (Python)
+Create a `.env` file in the repository root:
 
-AI Models: Google Gemini 2.0 Flash (Logic/Plot), Imagen 3 / Gemini Pro Vision (Image Generation)
+```env
+GOOGLE_API_KEY=your_gemini_api_key
+```
 
-Audio Processing: yt-dlp (YouTube Download), ffmpeg (Audio conversion), openai-whisper (Local Transcription)
+Start the FastAPI server (`http://localhost:8000`):
 
-Image Processing: Pillow (PIL)
-
-Frontend
-
-Framework: React (Create React App)
-
-Styling: Tailwind CSS v3
-
-Icons: Lucide React
-
-🚀 Prerequisites
-
-Before running the project, ensure you have the following installed:
-
-Python 3.10+
-
-Node.js & npm
-
-FFmpeg (Required for audio processing)
-
-
-💿 Installation
-
-1. Backend Setup
-
-Navigate to the project root and create a virtual environment:
-
-
-
-# Create virtual env
-python -m venv venv
-
-# Activate (Mac/Linux)
-source venv/bin/activate
-# Activate (Windows)
-venv\Scripts\activate
-
-
-Install the dependencies:
-
-pip install fastapi uvicorn python-multipart python-dotenv google-genai pillow yt-dlp openai-whisper torch requests "numpy<2.0"
-
-
-Note: numpy<2.0 is critical to prevent conflicts with the current Whisper library.
-
-Create a .env file in the backend folder:
-
-GOOGLE_API_KEY=your_actual_api_key_here
-
-
-2. Frontend Setup
-
-Open a new terminal and set up the React client:
-
-# Initialize React app
-npx create-react-app comic-frontend
-cd comic-frontend
-
-# Install dependencies
-npm install lucide-react
-
-# Install Tailwind CSS (v3 for stability)
-npm install -D tailwindcss@3.4.1 postcss@8.4.35 autoprefixer@10.4.17
-
-
-Configure Tailwind:
-Ensure tailwind.config.js looks like this:
-
-module.exports = {
-  content: ["./src/**/*.{js,jsx,ts,tsx}"],
-  theme: { extend: {} },
-  plugins: [],
-}
-
-
-Add these lines to src/index.css:
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-
-🏃‍♂️ Running the App
-
-You need to run the Backend and Frontend in two separate terminals.
-
-Terminal 1: Backend
-
-cd backend
-# Make sure your virtual env is active!
+```bash
 python server.py
+```
 
+### 2. Frontend Setup
 
-Server will start at http://localhost:8000
+In a second terminal:
 
-Terminal 2: Frontend
-
+```bash
 cd comic-frontend
+npm install
 npm start
+```
 
+Open `http://localhost:3000`, pick **Topic** or **YouTube**, select an age group and page count (1–5), generate, and export the final comic strip as PNG.
 
-App will open at http://localhost:3000
+---
 
-🧩 Usage Guide
+## License
 
-Select Source: Choose Topic to type a subject manually, or YouTube to paste a video link.
-
-Target Audience: Select the age group. This drastically changes the art style and vocabulary complexity.
-
-Length: Choose how many pages (1-5) you want generated.
-
-Generate: Click the button and watch the "System Log" terminal.
-
-If using YouTube: The system will first download and listen to the video (takes ~30-60s on local machines).
-
-Then: It generates the script and creates images panel by panel.
-
-Export: Once finished, click Export PNG to save your comic strip.
-
-🔧 Troubleshooting
-
-"numpy 1.x cannot be run in NumPy 2.3.5":
-Run pip install "numpy<2.0" to downgrade NumPy.
-
-"unable to obtain file audio codec with ffprobe":
-FFmpeg is missing. Install it via brew install ffmpeg (Mac) or download the binary (Windows).
-
-"Model does not support response modalities: image":
-Ensure server.py is configured to use the correct model for image generation (e.g., gemini-3-pro-image-preview or imagen-3).
-
-📜 License
-
-MIT License. Feel free to modify and use for your own educational projects!
+MIT License.
